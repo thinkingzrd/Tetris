@@ -1,0 +1,25 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+out/
+publish/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Runtime local data / saves / logs
+*.db
+*.db-shm
+*.db-wal
+*.log
+highscore.xml
+replays/
