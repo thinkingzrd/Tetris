@@ -7,13 +7,23 @@ C# 大作业：俄罗斯方块（基于 .NET 10 LTS + WPF）。
 - SDK：.NET 10 SDK (`10.0.x` LTS)
 
 ## 构建与运行
-> 项目结构初始化中，后续补充具体构建与测试命令。
 
 ```bash
-dotnet build
-dotnet test
-dotnet run
+# 构建整个解决方案
+dotnet build Tetris.slnx
+
+# 运行单元测试
+dotnet test Tetris.slnx
+
+# 启动 WPF 客户端
+dotnet run --project src/Tetris.App
 ```
 
 ## 操作说明
-> 待界面模块完成后补充按键与功能说明。
+- `← / A`：左移
+- `→ / D`：右移
+- `↓ / S`：软降
+- `↑ / W`：顺时针旋转
+- `Space`：硬降（一键到底）
+- `P`：暂停 / 继续
+- `R`：重新开始
