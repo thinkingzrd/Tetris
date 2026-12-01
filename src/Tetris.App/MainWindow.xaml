@@ -3,10 +3,158 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Tetris.App"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Tetris (.NET 10)"
+        Width="740" Height="640"
+        MinWidth="420" MinHeight="480"
+        Background="#0F131C"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="PanelCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#161B26" />
+            <Setter Property="BorderBrush" Value="#2A3244" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="LabelTitleStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#8E9BB5" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="MetricValueStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#253047" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="BorderBrush" Value="#3B4B6B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </Window.Resources>
 
-    </Grid>
+    <Viewbox Stretch="Uniform" Margin="20">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="230" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: 12x16 Playfield -->
+            <Border Grid.Column="0"
+                    Background="#121620"
+                    BorderBrush="#33415C"
+                    BorderThickness="2"
+                    CornerRadius="6"
+                    Padding="4">
+                <Grid>
+                    <Canvas x:Name="BoardCanvas" Width="360" Height="480" />
+
+                    <!-- Pause / GameOver Overlay -->
+                    <Border x:Name="OverlayBorder"
+                            Background="#CC0B0F17"
+                            Visibility="Collapsed">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
+                            <TextBlock x:Name="OverlayTitleText"
+                                       Text="PAUSED"
+                                       Foreground="#FFFFFF"
+                                       FontSize="30"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock x:Name="OverlaySubtitleText"
+                                       Text="Press P to resume"
+                                       Foreground="#B8C4DA"
+                                       FontSize="14"
+                                       Margin="0,10,0,0"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Right: HUD & Controls -->
+            <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                <Border Style="{StaticResource PanelCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="NEXT PIECE" Style="{StaticResource LabelTitleStyle}" />
+                        <Canvas x:Name="PreviewCanvas"
+                                Width="96" Height="96"
+                                Margin="0,10,0,4"
+                                HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource PanelCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="SCORE (HEX)" Style="{StaticResource LabelTitleStyle}" />
+                        <TextBlock x:Name="ScoreText" Text="0x0" Style="{StaticResource MetricValueStyle}" Foreground="#38BDF8" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource PanelCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="HIGH SCORE (HEX)" Style="{StaticResource LabelTitleStyle}" />
+                        <TextBlock x:Name="HighScoreText" Text="0x0" Style="{StaticResource MetricValueStyle}" Foreground="#FBBF24" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource PanelCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="LINES" Style="{StaticResource LabelTitleStyle}" />
+                            <TextBlock x:Name="LinesText" Text="0" Style="{StaticResource MetricValueStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="LEVEL" Style="{StaticResource LabelTitleStyle}" />
+                            <TextBlock x:Name="LevelText" Text="1" Style="{StaticResource MetricValueStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="PauseButton"
+                            Grid.Column="0"
+                            Content="Pause (P)"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="PauseButton_Click" />
+                    <Button x:Name="RestartButton"
+                            Grid.Column="2"
+                            Content="Restart (R)"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="RestartButton_Click" />
+                </Grid>
+
+                <Border Style="{StaticResource PanelCardStyle}" Margin="0">
+                    <StackPanel>
+                        <TextBlock Text="CONTROLS" Style="{StaticResource LabelTitleStyle}" Margin="0,0,0,6" />
+                        <TextBlock Foreground="#CBD5E1" FontSize="12" LineHeight="19">
+                            ← / A : Move Left&#x0a;→ / D : Move Right&#x0a;↓ / S : Soft Drop&#x0a;↑ / W : Rotate&#x0a;Space : Hard Drop&#x0a;P : Pause / Resume&#x0a;R : Restart
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Viewbox>
 </Window>
