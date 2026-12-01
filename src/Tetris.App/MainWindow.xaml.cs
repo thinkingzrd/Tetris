@@ -2,9 +2,11 @@
 using System.Windows.Input;
 using System.Windows.Threading;
 using Tetris.App.Rendering;
+using Tetris.App.Views;
 using Tetris.Core.Engine;
 using Tetris.Core.Interfaces;
 using Tetris.Core.Models;
+using Tetris.Core.Persistence;
 
 namespace Tetris.App;
 
@@ -14,6 +16,8 @@ namespace Tetris.App;
 public partial class MainWindow : Window
 {
     private readonly IGameEngine _engine;
+    private readonly IHighScoreStore _highScoreStore;
+    private readonly IScoreRepository _scoreRepository;
     private readonly BoardRenderer _renderer;
     private readonly DispatcherTimer _gravityTimer;
     private int _highScore;
@@ -23,7 +27,11 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _engine = new GameEngine();
+        _highScoreStore = new XmlHighScoreStore();
+        _scoreRepository = new SqliteScoreRepository();
         _renderer = new BoardRenderer(BoardCanvas, PreviewCanvas);
+
+        LoadInitialHighScore();
 
         _gravityTimer = new DispatcherTimer
         {
@@ -38,6 +46,19 @@ public partial class MainWindow : Window
         _gravityTimer.Start();
     }
 
+    private void LoadInitialHighScore()
+    {
+        var xmlResult = _highScoreStore.LoadHighScore();
+        var dbResult = _scoreRepository.GetBestScore();
+        _highScore = Math.Max(xmlResult.HighScore, dbResult.HighScore);
+
+        var warnings = new[] { xmlResult.WarningMessage, dbResult.WarningMessage }
+            .Where(w => !string.IsNullOrWhiteSpace(w))
+            .ToArray();
+
+        ShowStatusWarning(warnings.Length > 0 ? string.Join(" ", warnings) : null);
+    }
+
     private void GravityTimer_Tick(object? sender, EventArgs e)
     {
         _engine.StepTick();
@@ -50,11 +71,27 @@ public partial class MainWindow : Window
 
     private void Engine_GameOver(object? sender, EventArgs e)
     {
-        if (_engine.State.Score > _highScore)
+        var state = _engine.State;
+        var warnings = new List<string>();
+
+        var dbSave = _scoreRepository.AddScore(state.Score, state.LinesCleared, state.Level);
+        if (!dbSave.Success && !string.IsNullOrWhiteSpace(dbSave.WarningMessage))
         {
-            _highScore = _engine.State.Score;
+            warnings.Add(dbSave.WarningMessage);
         }
-        RefreshView(_engine.State);
+
+        if (state.Score >= _highScore)
+        {
+            _highScore = state.Score;
+            var xmlSave = _highScoreStore.SaveHighScore(_highScore);
+            if (!xmlSave.Success && !string.IsNullOrWhiteSpace(xmlSave.WarningMessage))
+            {
+                warnings.Add(xmlSave.WarningMessage);
+            }
+        }
+
+        ShowStatusWarning(warnings.Count > 0 ? string.Join(" ", warnings) : null);
+        RefreshView(state);
     }
 
     private void RefreshView(GameState state)
@@ -104,6 +141,20 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ShowStatusWarning(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            StatusBannerText.Text = string.Empty;
+            StatusBannerText.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            StatusBannerText.Text = message;
+            StatusBannerText.Visibility = Visibility.Visible;
+        }
+    }
+
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         var command = MapKeyToCommand(e.Key, e.IsRepeat);
@@ -145,5 +196,18 @@ public partial class MainWindow : Window
     private void RestartButton_Click(object sender, RoutedEventArgs e)
     {
         _engine.ApplyCommand(GameCommand.Restart);
+    }
+
+    private void LeaderboardButton_Click(object sender, RoutedEventArgs e)
+    {
+        bool wasPlaying = _engine.State.Status == GameStatus.Playing;
+        if (wasPlaying)
+        {
+            _engine.ApplyCommand(GameCommand.TogglePause);
+        }
+
+        var result = _scoreRepository.GetTopScores();
+        var window = new LeaderboardWindow(result) { Owner = this };
+        window.ShowDialog();
     }
 }

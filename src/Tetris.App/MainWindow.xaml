@@ -128,7 +128,7 @@
                     </Grid>
                 </Border>
 
-                <Grid Margin="0,0,0,12">
+                <Grid Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="10" />
@@ -146,7 +146,13 @@
                             Click="RestartButton_Click" />
                 </Grid>
 
-                <Border Style="{StaticResource PanelCardStyle}" Margin="0">
+                <Button x:Name="LeaderboardButton"
+                        Content="Leaderboard (SQLite)"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Margin="0,0,0,12"
+                        Click="LeaderboardButton_Click" />
+
+                <Border Style="{StaticResource PanelCardStyle}" Margin="0,0,0,8">
                     <StackPanel>
                         <TextBlock Text="CONTROLS" Style="{StaticResource LabelTitleStyle}" Margin="0,0,0,6" />
                         <TextBlock Foreground="#CBD5E1" FontSize="12" LineHeight="19">
@@ -154,6 +160,12 @@
                         </TextBlock>
                     </StackPanel>
                 </Border>
+
+                <TextBlock x:Name="StatusBannerText"
+                           Foreground="#FBBF24"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed" />
             </StackPanel>
         </Grid>
     </Viewbox>
