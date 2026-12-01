@@ -1,25 +1,38 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using Tetris.App.Rendering;
 using Tetris.App.Views;
 using Tetris.Core.Engine;
 using Tetris.Core.Interfaces;
 using Tetris.Core.Models;
 using Tetris.Core.Persistence;
+using Tetris.Core.Replay;
 
 namespace Tetris.App;
 
 /// <summary>
-/// Main WPF game window responsible for rendering state and dispatching user input to IGameEngine.
+/// Main WPF game window responsible for rendering state, recording/replay control, and input dispatch.
 /// </summary>
 public partial class MainWindow : Window
 {
     private readonly IGameEngine _engine;
     private readonly IHighScoreStore _highScoreStore;
     private readonly IScoreRepository _scoreRepository;
+    private readonly JsonReplayStore _replayStore;
     private readonly BoardRenderer _renderer;
     private readonly DispatcherTimer _gravityTimer;
+    private readonly DispatcherTimer _replayTimer;
+    private readonly Stopwatch _playStopwatch = new();
+    private readonly Stopwatch _replayFrameStopwatch = new();
+
+    private ReplayRecorder _recorder;
+    private ReplayPlayer? _replayPlayer;
     private int _highScore;
 
     public MainWindow()
@@ -29,7 +42,9 @@ public partial class MainWindow : Window
         _engine = new GameEngine();
         _highScoreStore = new XmlHighScoreStore();
         _scoreRepository = new SqliteScoreRepository();
+        _replayStore = new JsonReplayStore();
         _renderer = new BoardRenderer(BoardCanvas, PreviewCanvas);
+        _recorder = new ReplayRecorder(_engine.State.Seed);
 
         LoadInitialHighScore();
 
@@ -39,12 +54,21 @@ public partial class MainWindow : Window
         };
         _gravityTimer.Tick += GravityTimer_Tick;
 
+        _replayTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(16)
+        };
+        _replayTimer.Tick += ReplayTimer_Tick;
+
         _engine.StateChanged += Engine_StateChanged;
         _engine.GameOver += Engine_GameOver;
 
-        RefreshView(_engine.State);
+        _playStopwatch.Start();
         _gravityTimer.Start();
+        RefreshView(_engine.State);
     }
+
+    private bool IsReplayMode => _replayPlayer is not null;
 
     private void LoadInitialHighScore()
     {
@@ -61,16 +85,48 @@ public partial class MainWindow : Window
 
     private void GravityTimer_Tick(object? sender, EventArgs e)
     {
-        _engine.StepTick();
+        if (IsReplayMode) return;
+
+        if (_engine.StepTick())
+        {
+            _recorder.RecordTick(_playStopwatch.ElapsedMilliseconds);
+        }
+    }
+
+    private void ReplayTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_replayPlayer is null) return;
+
+        double deltaMs = _replayFrameStopwatch.Elapsed.TotalMilliseconds;
+        _replayFrameStopwatch.Restart();
+
+        if (_replayPlayer.AdvanceBy(deltaMs))
+        {
+            RefreshView(_replayPlayer.Engine.State);
+        }
+
+        UpdateReplayStatusLabel();
+        if (_replayPlayer.IsCompleted)
+        {
+            _replayTimer.Stop();
+        }
     }
 
     private void Engine_StateChanged(object? sender, GameState state)
     {
-        RefreshView(state);
+        if (!IsReplayMode)
+        {
+            RefreshView(state);
+        }
     }
 
     private void Engine_GameOver(object? sender, EventArgs e)
     {
+        if (IsReplayMode) return;
+
+        _playStopwatch.Stop();
+        _recorder.Stop();
+
         var state = _engine.State;
         var warnings = new List<string>();
 
@@ -96,10 +152,11 @@ public partial class MainWindow : Window
 
     private void RefreshView(GameState state)
     {
-        _renderer.Render(state, _engine.GetGhostPiece());
+        var activeEngine = _replayPlayer?.Engine ?? _engine;
+        _renderer.Render(state, activeEngine.GetGhostPiece());
 
         ScoreText.Text = state.FormattedScoreHex;
-        if (state.Score > _highScore)
+        if (!IsReplayMode && state.Score > _highScore)
         {
             _highScore = state.Score;
         }
@@ -118,6 +175,30 @@ public partial class MainWindow : Window
 
     private void UpdateOverlay(GameState state)
     {
+        if (IsReplayMode && _replayPlayer is not null)
+        {
+            if (_replayPlayer.IsPaused)
+            {
+                OverlayTitleText.Text = "REPLAY PAUSED";
+                OverlaySubtitleText.Text = "Press P or Pause to resume";
+                OverlayBorder.Visibility = Visibility.Visible;
+                PauseButton.Content = "Resume (P)";
+            }
+            else if (_replayPlayer.IsCompleted)
+            {
+                OverlayTitleText.Text = "REPLAY FINISHED";
+                OverlaySubtitleText.Text = $"Score: {state.FormattedScoreHex}\nPress R to replay or Exit Replay";
+                OverlayBorder.Visibility = Visibility.Visible;
+                PauseButton.Content = "Pause (P)";
+            }
+            else
+            {
+                OverlayBorder.Visibility = Visibility.Collapsed;
+                PauseButton.Content = "Pause (P)";
+            }
+            return;
+        }
+
         switch (state.Status)
         {
             case GameStatus.Paused:
@@ -139,6 +220,19 @@ public partial class MainWindow : Window
                 PauseButton.Content = "Pause (P)";
                 break;
         }
+    }
+
+    private void UpdateReplayStatusLabel()
+    {
+        if (_replayPlayer is null) return;
+
+        string stateText = _replayPlayer.IsCompleted
+            ? "Finished"
+            : _replayPlayer.IsPaused
+                ? "Paused"
+                : $"{_replayPlayer.PlaybackSpeed:0.##}x";
+
+        ReplayStatusText.Text = $"REPLAY: {stateText} ({_replayPlayer.ProcessedEvents}/{_replayPlayer.TotalEvents})";
     }
 
     private void ShowStatusWarning(string? message)
@@ -164,12 +258,64 @@ public partial class MainWindow : Window
         }
 
         e.Handled = true;
-        _engine.ApplyCommand(command.Value);
+        DispatchCommand(command.Value);
+    }
+
+    private void DispatchCommand(GameCommand command)
+    {
+        if (IsReplayMode && _replayPlayer is not null)
+        {
+            if (command == GameCommand.TogglePause)
+            {
+                _replayPlayer.IsPaused = !_replayPlayer.IsPaused;
+                _replayFrameStopwatch.Restart();
+                UpdateReplayStatusLabel();
+                RefreshView(_replayPlayer.Engine.State);
+            }
+            else if (command == GameCommand.Restart)
+            {
+                _replayPlayer.Restart();
+                _replayFrameStopwatch.Restart();
+                _replayTimer.Start();
+                UpdateReplayStatusLabel();
+                RefreshView(_replayPlayer.Engine.State);
+            }
+            return;
+        }
+
+        if (command == GameCommand.Restart)
+        {
+            _engine.Reset();
+            _recorder.Reset(_engine.State.Seed);
+            _playStopwatch.Restart();
+            ShowStatusWarning(null);
+            return;
+        }
+
+        if (command == GameCommand.TogglePause)
+        {
+            if (_engine.ApplyCommand(GameCommand.TogglePause))
+            {
+                if (_engine.State.Status == GameStatus.Paused)
+                {
+                    _playStopwatch.Stop();
+                }
+                else if (_engine.State.Status == GameStatus.Playing)
+                {
+                    _playStopwatch.Start();
+                }
+            }
+            return;
+        }
+
+        if (_engine.ApplyCommand(command))
+        {
+            _recorder.RecordCommand(_playStopwatch.ElapsedMilliseconds, command);
+        }
     }
 
     private static GameCommand? MapKeyToCommand(Key key, bool isRepeat)
     {
-        // Prevent accidental double-triggers from OS key auto-repeat on discrete actions
         if (isRepeat && key is Key.Space or Key.Up or Key.W or Key.P or Key.R)
         {
             return null;
@@ -190,24 +336,128 @@ public partial class MainWindow : Window
 
     private void PauseButton_Click(object sender, RoutedEventArgs e)
     {
-        _engine.ApplyCommand(GameCommand.TogglePause);
+        DispatchCommand(GameCommand.TogglePause);
     }
 
     private void RestartButton_Click(object sender, RoutedEventArgs e)
     {
-        _engine.ApplyCommand(GameCommand.Restart);
+        DispatchCommand(GameCommand.Restart);
     }
 
     private void LeaderboardButton_Click(object sender, RoutedEventArgs e)
     {
-        bool wasPlaying = _engine.State.Status == GameStatus.Playing;
-        if (wasPlaying)
+        if (!IsReplayMode && _engine.State.Status == GameStatus.Playing)
         {
-            _engine.ApplyCommand(GameCommand.TogglePause);
+            DispatchCommand(GameCommand.TogglePause);
         }
 
         var result = _scoreRepository.GetTopScores();
         var window = new LeaderboardWindow(result) { Owner = this };
         window.ShowDialog();
+    }
+
+    private void SaveReplayButton_Click(object sender, RoutedEventArgs e)
+    {
+        bool pausedForDialog = false;
+        if (!IsReplayMode && _engine.State.Status == GameStatus.Playing)
+        {
+            DispatchCommand(GameCommand.TogglePause);
+            pausedForDialog = true;
+        }
+
+        string replayDir = Path.Combine(AppContext.BaseDirectory, "replays");
+        try { Directory.CreateDirectory(replayDir); } catch { replayDir = AppContext.BaseDirectory; }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Save Tetris Replay",
+            InitialDirectory = replayDir,
+            Filter = "Tetris Replay (*.json)|*.json",
+            FileName = $"tetris_replay_{DateTime.Now:yyyyMMdd_HHmmss}.json"
+        };
+
+        if (dialog.ShowDialog(this) == true)
+        {
+            var snapshot = _recorder.BuildSnapshot(_engine.State.Score, _engine.State.LinesCleared);
+            var saveResult = _replayStore.Save(dialog.FileName, snapshot);
+            ShowStatusWarning(saveResult.Success ? "Replay saved successfully." : saveResult.WarningMessage);
+        }
+
+        if (pausedForDialog && _engine.State.Status == GameStatus.Paused)
+        {
+            DispatchCommand(GameCommand.TogglePause);
+        }
+    }
+
+    private void LoadReplayButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsReplayMode && _engine.State.Status == GameStatus.Playing)
+        {
+            DispatchCommand(GameCommand.TogglePause);
+        }
+
+        string replayDir = Path.Combine(AppContext.BaseDirectory, "replays");
+        string initialDir = Directory.Exists(replayDir) ? replayDir : AppContext.BaseDirectory;
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "Load Tetris Replay",
+            InitialDirectory = initialDir,
+            Filter = "Tetris Replay (*.json)|*.json|All Files (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        var loadResult = _replayStore.Load(dialog.FileName);
+        if (!loadResult.Success || loadResult.Data is null)
+        {
+            ShowStatusWarning(loadResult.WarningMessage ?? "Failed to load replay.");
+            return;
+        }
+
+        EnterReplayMode(loadResult.Data);
+    }
+
+    private void EnterReplayMode(ReplayData data)
+    {
+        _gravityTimer.Stop();
+        _playStopwatch.Stop();
+
+        _replayPlayer = new ReplayPlayer(data);
+        ReplayControlsPanel.Visibility = Visibility.Visible;
+        ShowStatusWarning(null);
+
+        _replayFrameStopwatch.Restart();
+        _replayTimer.Start();
+        UpdateReplayStatusLabel();
+        RefreshView(_replayPlayer.Engine.State);
+    }
+
+    private void ReplaySpeedButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_replayPlayer is null || sender is not Button button) return;
+
+        if (double.TryParse(button.Tag?.ToString(), CultureInfo.InvariantCulture, out double speed))
+        {
+            _replayPlayer.PlaybackSpeed = speed;
+            UpdateReplayStatusLabel();
+        }
+    }
+
+    private void ExitReplayButton_Click(object sender, RoutedEventArgs e)
+    {
+        _replayTimer.Stop();
+        _replayPlayer = null;
+        ReplayControlsPanel.Visibility = Visibility.Collapsed;
+
+        _engine.Reset();
+        _recorder.Reset(_engine.State.Seed);
+        _playStopwatch.Restart();
+        _gravityTimer.Start();
+        ShowStatusWarning(null);
+        RefreshView(_engine.State);
     }
 }

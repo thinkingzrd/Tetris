@@ -149,8 +149,57 @@
                 <Button x:Name="LeaderboardButton"
                         Content="Leaderboard (SQLite)"
                         Style="{StaticResource ActionButtonStyle}"
-                        Margin="0,0,0,12"
+                        Margin="0,0,0,8"
                         Click="LeaderboardButton_Click" />
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="SaveReplayButton"
+                            Grid.Column="0"
+                            Content="Save Replay"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="SaveReplayButton_Click" />
+                    <Button x:Name="LoadReplayButton"
+                            Grid.Column="2"
+                            Content="Load Replay"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="LoadReplayButton_Click" />
+                </Grid>
+
+                <!-- Replay Mode Controls (Visible only during replay) -->
+                <Border x:Name="ReplayControlsPanel"
+                        Style="{StaticResource PanelCardStyle}"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="ReplayStatusText"
+                                   Text="REPLAY: 1.0x"
+                                   Style="{StaticResource LabelTitleStyle}"
+                                   Foreground="#38BDF8"
+                                   Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="0.5x" Tag="0.5" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
+                            <Button Grid.Column="2" Content="1x" Tag="1.0" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
+                            <Button Grid.Column="4" Content="2x" Tag="2.0" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
+                            <Button Grid.Column="6" Content="4x" Tag="4.0" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
+                        </Grid>
+                        <Button Content="Exit Replay"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Click="ExitReplayButton_Click" />
+                    </StackPanel>
+                </Border>
 
                 <Border Style="{StaticResource PanelCardStyle}" Margin="0,0,0,8">
                     <StackPanel>
