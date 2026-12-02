@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private ReplayRecorder _recorder;
     private ReplayPlayer? _replayPlayer;
     private bool _isAiEnabled;
+    private bool _aiParticipatedInCurrentGame;
     private int _highScore;
 
     public MainWindow()
@@ -134,12 +135,16 @@ public partial class MainWindow : Window
         if (IsReplayMode) return;
 
         _playStopwatch.Stop();
+        _gravityTimer.Stop();
+        _aiTimer.Stop();
+        _aiCommandQueue.Clear();
         _recorder.Stop();
 
         var state = _engine.State;
+        string playerMode = _aiParticipatedInCurrentGame ? "AI" : "玩家";
         var warnings = new List<string>();
 
-        var dbSave = _scoreRepository.AddScore(state.Score, state.LinesCleared, state.Level);
+        var dbSave = _scoreRepository.AddScore(state.Score, state.LinesCleared, state.Level, playerMode);
         if (!dbSave.Success && !string.IsNullOrWhiteSpace(dbSave.WarningMessage))
         {
             warnings.Add(dbSave.WarningMessage);
@@ -155,7 +160,16 @@ public partial class MainWindow : Window
             }
         }
 
-        ShowStatusWarning(warnings.Count > 0 ? string.Join(" ", warnings) : null);
+        // Auto-save replay file on game end
+        string autoReplayPath = Path.Combine(GetReplayDirectory(), $"replay_{DateTime.Now:yyyyMMdd_HHmmss}.json");
+        var snapshot = _recorder.BuildSnapshot(state.Score, state.LinesCleared, playerMode);
+        var replaySave = _replayStore.Save(autoReplayPath, snapshot);
+        if (!replaySave.Success && !string.IsNullOrWhiteSpace(replaySave.WarningMessage))
+        {
+            warnings.Add(replaySave.WarningMessage);
+        }
+
+        ShowStatusWarning(warnings.Count > 0 ? string.Join(" ", warnings) : "本局已结算，成绩与录像已自动保存。");
         RefreshView(state);
     }
 
@@ -218,6 +232,7 @@ public partial class MainWindow : Window
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "暂停 (P)";
                 PauseButton.IsEnabled = false;
+                EndGameButton.IsEnabled = false;
                 break;
 
             case GameStatus.Paused:
@@ -227,6 +242,7 @@ public partial class MainWindow : Window
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "继续 (P)";
                 PauseButton.IsEnabled = true;
+                EndGameButton.IsEnabled = true;
                 break;
 
             case GameStatus.GameOver:
@@ -236,6 +252,7 @@ public partial class MainWindow : Window
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "暂停 (P)";
                 PauseButton.IsEnabled = false;
+                EndGameButton.IsEnabled = false;
                 break;
 
             default:
@@ -243,6 +260,7 @@ public partial class MainWindow : Window
                 OverlayBorder.Visibility = Visibility.Collapsed;
                 PauseButton.Content = "暂停 (P)";
                 PauseButton.IsEnabled = true;
+                EndGameButton.IsEnabled = true;
                 break;
         }
     }
@@ -317,15 +335,23 @@ public partial class MainWindow : Window
         {
             if (_engine.ApplyCommand(GameCommand.Start))
             {
+                _aiParticipatedInCurrentGame = _isAiEnabled;
                 _playStopwatch.Restart();
                 _gravityTimer.Start();
             }
             return;
         }
 
+        if (command == GameCommand.EndGame)
+        {
+            _engine.ApplyCommand(GameCommand.EndGame);
+            return;
+        }
+
         if (command == GameCommand.Restart)
         {
             _aiCommandQueue.Clear();
+            _aiParticipatedInCurrentGame = _isAiEnabled;
             _engine.Reset();
             _recorder.Reset(_engine.State.Seed);
             _playStopwatch.Restart();
@@ -441,7 +467,8 @@ public partial class MainWindow : Window
 
         if (dialog.ShowDialog(this) == true)
         {
-            var snapshot = _recorder.BuildSnapshot(_engine.State.Score, _engine.State.LinesCleared);
+            string mode = _aiParticipatedInCurrentGame ? "AI" : "玩家";
+            var snapshot = _recorder.BuildSnapshot(_engine.State.Score, _engine.State.LinesCleared, mode);
             var saveResult = _replayStore.Save(dialog.FileName, snapshot);
             ShowStatusWarning(saveResult.Success ? "录像已保存。" : saveResult.WarningMessage);
         }
@@ -525,6 +552,7 @@ public partial class MainWindow : Window
 
         if (_isAiEnabled)
         {
+            _aiParticipatedInCurrentGame = true;
             AiToggleButton.Content = "🤖 AI 观战：开";
             AiToggleButton.Background = new System.Windows.Media.SolidColorBrush(
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#047857"));
@@ -546,6 +574,21 @@ public partial class MainWindow : Window
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#253047"));
             _aiTimer.Stop();
         }
+    }
+
+    private void EndGameButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsReplayMode)
+        {
+            DispatchCommand(GameCommand.EndGame);
+        }
+    }
+
+    private static string GetReplayDirectory()
+    {
+        string replayDir = Path.Combine(AppContext.BaseDirectory, "replays");
+        try { Directory.CreateDirectory(replayDir); } catch { replayDir = AppContext.BaseDirectory; }
+        return replayDir;
     }
 
     private void EnterReplayMode(ReplayData data)
@@ -585,6 +628,7 @@ public partial class MainWindow : Window
     {
         _replayTimer.Stop();
         _replayPlayer = null;
+        _aiParticipatedInCurrentGame = false;
         ReplayControlsPanel.Visibility = Visibility.Collapsed;
 
         _engine.Reset();

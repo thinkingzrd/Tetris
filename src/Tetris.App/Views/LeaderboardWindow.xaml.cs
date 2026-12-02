@@ -4,11 +4,11 @@ using Tetris.Core.Interfaces;
 namespace Tetris.App.Views;
 
 /// <summary>
-/// Displays top historical scores queried from SQLite.
+/// Displays top historical scores queried from SQLite, including Player/AI source.
 /// </summary>
 public partial class LeaderboardWindow : Window
 {
-    public sealed record LeaderboardRow(int Rank, string ScoreHex, int Lines, int Level, string PlayedAtLocal);
+    public sealed record LeaderboardRow(int Rank, string PlayerMode, string ScoreHex, int Lines, int Level, string PlayedAtLocal);
 
     public LeaderboardWindow(LeaderboardQueryResult queryResult)
     {
@@ -23,6 +23,7 @@ public partial class LeaderboardWindow : Window
         var rows = queryResult.Records
             .Select((r, idx) => new LeaderboardRow(
                 idx + 1,
+                r.PlayerMode,
                 $"{r.FormattedScoreHex} ({r.Score})",
                 r.Lines,
                 r.Level,

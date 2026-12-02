@@ -186,11 +186,23 @@
                             Click="RulesButton_Click" />
                 </Grid>
 
-                <Button x:Name="AiToggleButton"
-                        Content="🤖 AI 观战：关"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Margin="0,0,0,8"
-                        Click="AiToggleButton_Click" />
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="AiToggleButton"
+                            Grid.Column="0"
+                            Content="🤖 AI 观战：关"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="AiToggleButton_Click" />
+                    <Button x:Name="EndGameButton"
+                            Grid.Column="2"
+                            Content="⏹️ 结束本局"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="EndGameButton_Click" />
+                </Grid>
 
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
