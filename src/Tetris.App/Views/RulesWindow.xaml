@@ -43,6 +43,7 @@
                         <TextBlock Text="• 空格 (Space)：一键到底（瞬间落到白色幽灵预览底部并立即锁定，无法再微调）" Style="{StaticResource BulletTextStyle}" Foreground="#FBBF24" />
                         <TextBlock Text="• ⏸️ P ：暂停 / 继续游戏" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 🔄 R ：重新开始一局" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• Enter ：在准备界面开始游戏" Style="{StaticResource BulletTextStyle}" />
                     </StackPanel>
                 </Border>
 
@@ -63,6 +64,7 @@
                         <TextBlock Text="• 最高分持久化 (XML)：打破历史最高分时同步保存至本地 XML 文件，重启自动读取。" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 自动录制：对局全程后台自动录制（暂停不计入时长），结束时自动保存至 replays/ 目录。" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 历史记录与录像：点击“历史记录”可查看所有对局成绩，支持播放录像、另存为导出或删除录像（删除录像后对局成绩仍保留）。" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• AI 自动模式：点击“AI 自动”可由 2-Ply 前瞻算法自动托管或演示对局，再次点击可随时切回手动操作。" Style="{StaticResource BulletTextStyle}" />
                     </StackPanel>
                 </Border>
             </StackPanel>
