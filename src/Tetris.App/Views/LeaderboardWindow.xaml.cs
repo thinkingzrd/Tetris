@@ -23,7 +23,7 @@ public partial class LeaderboardWindow : Window
         var rows = queryResult.Records
             .Select((r, idx) => new LeaderboardRow(
                 idx + 1,
-                r.FormattedScoreHex,
+                $"{r.FormattedScoreHex} ({r.Score})",
                 r.Lines,
                 r.Level,
                 r.PlayedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")))

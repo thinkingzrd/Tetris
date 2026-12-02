@@ -25,9 +25,13 @@
                 <Border Background="#161B26" BorderBrush="#2A3244" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="一、键盘操控" Foreground="#38BDF8" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
-                        <TextBlock Foreground="#E2E8F0" FontSize="13" LineHeight="22" TextWrapping="Wrap">
-                            • 左移：← 或 A&#x0a;• 右移：→ 或 D&#x0a;• 顺时针旋转：↑ 或 W（贴墙时支持左右 1 格自动墙踢）&#x0a;• 加速下落（软降）：↓ 或 S（按住可加速一格格下落）&#x0a;• 一键到底（硬降）：空格 (Space)（直接落到白色半透明“幽灵预览”位置并锁定）&#x0a;• 暂停 / 继续：P&#x0a;• 重新开始：R
-                        </TextBlock>
+                        <TextBlock Text="• ⬅️ / A ：左移" Foreground="#E2E8F0" FontSize="13" Margin="0,2" />
+                        <TextBlock Text="• ➡️ / D ：右移" Foreground="#E2E8F0" FontSize="13" Margin="0,2" />
+                        <TextBlock Text="• ⬆️ / W ：顺时针旋转（贴墙时支持左右 1 格自动墙踢）" Foreground="#38BDF8" FontSize="13" FontWeight="SemiBold" Margin="0,2" TextWrapping="Wrap" />
+                        <TextBlock Text="• ⬇️ / S ：加速下落（软降）" Foreground="#E2E8F0" FontSize="13" Margin="0,2" />
+                        <TextBlock Text="• ⏬ 空格 (Space)：一键到底（硬降，落到白色幽灵预览位置）" Foreground="#FBBF24" FontSize="13" Margin="0,2" TextWrapping="Wrap" />
+                        <TextBlock Text="• ⏸️ P ：暂停 / 继续" Foreground="#E2E8F0" FontSize="13" Margin="0,2" />
+                        <TextBlock Text="• 🔄 R ：重新开始" Foreground="#E2E8F0" FontSize="13" Margin="0,2" />
                     </StackPanel>
                 </Border>
 

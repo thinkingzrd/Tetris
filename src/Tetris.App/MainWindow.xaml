@@ -26,7 +26,7 @@
         </Style>
         <Style x:Key="MetricValueStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#F1F5F9" />
-            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="Margin" Value="0,4,0,0" />
@@ -216,9 +216,12 @@
                 <Border Style="{StaticResource PanelCardStyle}" Margin="0,0,0,8">
                     <StackPanel>
                         <TextBlock Text="操作说明" Style="{StaticResource LabelTitleStyle}" Margin="0,0,0,6" />
-                        <TextBlock Foreground="#CBD5E1" FontSize="12" LineHeight="19">
-                            ← / A ：左移&#x0a;→ / D ：右移&#x0a;↓ / S ：加速下落（软降）&#x0a;↑ / W ：顺时针旋转&#x0a;空格 ：一键到底（硬降）&#x0a;P ：暂停 / 继续&#x0a;R ：重新开始
-                        </TextBlock>
+                        <TextBlock Text="⬅️ / A  ：左移" Foreground="#E2E8F0" FontSize="12" Margin="0,1" />
+                        <TextBlock Text="➡️ / D  ：右移" Foreground="#E2E8F0" FontSize="12" Margin="0,1" />
+                        <TextBlock Text="⬇️ / S  ：加速下落（软降）" Foreground="#E2E8F0" FontSize="12" Margin="0,1" />
+                        <TextBlock Text="⬆️ / W  ：顺时针旋转" Foreground="#38BDF8" FontSize="12" FontWeight="SemiBold" Margin="0,1" />
+                        <TextBlock Text="⏬ Space：一键到底（硬降）" Foreground="#FBBF24" FontSize="12" Margin="0,1" />
+                        <TextBlock Text="⏸️ P / 🔄 R：暂停 / 重开" Foreground="#CBD5E1" FontSize="12" Margin="0,1" />
                     </StackPanel>
                 </Border>
 

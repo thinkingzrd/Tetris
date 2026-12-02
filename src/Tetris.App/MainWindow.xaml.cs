@@ -155,12 +155,12 @@ public partial class MainWindow : Window
         var activeEngine = _replayPlayer?.Engine ?? _engine;
         _renderer.Render(state, activeEngine.GetGhostPiece());
 
-        ScoreText.Text = state.FormattedScoreHex;
+        ScoreText.Text = $"{state.FormattedScoreHex} ({state.Score})";
         if (!IsReplayMode && state.Score > _highScore)
         {
             _highScore = state.Score;
         }
-        HighScoreText.Text = $"0x{_highScore:X}";
+        HighScoreText.Text = $"0x{_highScore:X} ({_highScore})";
         LinesText.Text = state.LinesCleared.ToString();
         LevelText.Text = state.Level.ToString();
 
@@ -187,7 +187,7 @@ public partial class MainWindow : Window
             else if (_replayPlayer.IsCompleted)
             {
                 OverlayTitleText.Text = "回放结束";
-                OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex}\n按 R 键重播，或点击“退出回放”";
+                OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex} ({state.Score})\n按 R 键重播，或点击“退出回放”";
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "暂停 (P)";
             }
@@ -210,7 +210,7 @@ public partial class MainWindow : Window
 
             case GameStatus.GameOver:
                 OverlayTitleText.Text = "游戏结束";
-                OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex}\n按 R 键重新开始";
+                OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex} ({state.Score})\n按 R 键重新开始";
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "暂停 (P)";
                 break;
