@@ -38,8 +38,8 @@
                         <TextBlock Text="• ⬅️ / A ：向左移动一格" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• ➡️ / D ：向右移动一格" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• ⬆️ / W ：顺时针旋转（贴墙时支持左右 1 格自动墙踢）" Style="{StaticResource BulletTextStyle}" Foreground="#38BDF8" FontWeight="SemiBold" />
-                        <TextBlock Text="• ⬇️ / S ：软降 —— 按住加速一格格下落，途中仍可左右移动或旋转微调" Style="{StaticResource BulletTextStyle}" />
-                        <TextBlock Text="• ⏬ 空格 (Space)：硬降 —— 瞬间落到白色幽灵预览底部并立即锁定，无法再微调" Style="{StaticResource BulletTextStyle}" Foreground="#FBBF24" />
+                        <TextBlock Text="• ⬇️ / S ：下移（加速一格格下落，途中仍可左右移动或旋转微调）" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• 空格 (Space)：一键到底（瞬间落到白色幽灵预览底部并立即锁定，无法再微调）" Style="{StaticResource BulletTextStyle}" Foreground="#FBBF24" />
                         <TextBlock Text="• ⏸️ P ：暂停 / 继续游戏" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 🔄 R ：重新开始一局" Style="{StaticResource BulletTextStyle}" />
                     </StackPanel>

@@ -232,9 +232,9 @@
                         <TextBlock Text="操作说明" Style="{StaticResource LabelTitleStyle}" Margin="0,0,0,6" />
                         <TextBlock Text="⬅️ / A  ：左移" Foreground="#E2E8F0" FontSize="12" Margin="0,2" />
                         <TextBlock Text="➡️ / D  ：右移" Foreground="#E2E8F0" FontSize="12" Margin="0,2" />
-                        <TextBlock Text="⬇️ / S  ：软降（加速下落）" Foreground="#E2E8F0" FontSize="12" Margin="0,2" />
+                        <TextBlock Text="⬇️ / S  ：下移" Foreground="#E2E8F0" FontSize="12" Margin="0,2" />
                         <TextBlock Text="⬆️ / W  ：顺时针旋转" Foreground="#38BDF8" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
-                        <TextBlock Text="⏬ Space：硬降（一键到底）" Foreground="#FBBF24" FontSize="12" Margin="0,2" />
+                        <TextBlock Text="空格 Space：一键到底" Foreground="#FBBF24" FontSize="12" Margin="0,2" />
                         <TextBlock Text="⏸️ P / 🔄 R：暂停 / 重开" Foreground="#CBD5E1" FontSize="12" Margin="0,2" />
                     </StackPanel>
                 </Border>
