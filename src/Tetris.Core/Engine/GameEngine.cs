@@ -20,11 +20,11 @@ public sealed class GameEngine : IGameEngine
     public event EventHandler<int>? LinesCleared;
     public event EventHandler? GameOver;
 
-    public GameEngine(int? seed = null)
+    public GameEngine(int? seed = null, bool startImmediately = true)
     {
         int resolvedSeed = seed ?? Random.Shared.Next();
         _random = new Random(resolvedSeed);
-        State = CreateInitialState(resolvedSeed);
+        State = CreateInitialState(resolvedSeed, startImmediately);
     }
 
     /// <summary>
@@ -53,6 +53,17 @@ public sealed class GameEngine : IGameEngine
 
     public bool ApplyCommand(GameCommand command)
     {
+        if (command == GameCommand.Start)
+        {
+            if (State.Status == GameStatus.Ready)
+            {
+                State.Status = GameStatus.Playing;
+                StateChanged?.Invoke(this, State);
+                return true;
+            }
+            return false;
+        }
+
         if (command == GameCommand.Restart)
         {
             Reset();
@@ -126,14 +137,14 @@ public sealed class GameEngine : IGameEngine
         StateChanged?.Invoke(this, State);
     }
 
-    private GameState CreateInitialState(int seed)
+    private GameState CreateInitialState(int seed, bool startImmediately = true)
     {
         var board = new Board();
         var current = SpawnPiece(NextTypeFromBag(), board.Width);
         var next = SpawnPiece(NextTypeFromBag(), board.Width);
         var state = new GameState(board, current, next, seed)
         {
-            Status = GameStatus.Playing
+            Status = startImmediately ? GameStatus.Playing : GameStatus.Ready
         };
 
         if (!board.CanPlace(current))

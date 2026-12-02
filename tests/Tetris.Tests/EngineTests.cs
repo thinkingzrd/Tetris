@@ -178,6 +178,19 @@ public class EngineTests
     }
 
     [Fact]
+    public void StartCommand_TransitionsFromReadyToPlaying()
+    {
+        var engine = new GameEngine(seed: 55, startImmediately: false);
+
+        Assert.Equal(GameStatus.Ready, engine.State.Status);
+        Assert.False(engine.ApplyCommand(GameCommand.MoveLeft));
+
+        Assert.True(engine.ApplyCommand(GameCommand.Start));
+        Assert.Equal(GameStatus.Playing, engine.State.Status);
+        Assert.True(engine.ApplyCommand(GameCommand.MoveLeft));
+    }
+
+    [Fact]
     public void DeterministicSeed_SameSeedAndCommands_ProduceIdenticalStates()
     {
         var engine1 = new GameEngine(seed: 2026);

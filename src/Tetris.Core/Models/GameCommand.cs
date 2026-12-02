@@ -5,6 +5,7 @@ namespace Tetris.Core.Models;
 /// </summary>
 public enum GameCommand
 {
+    Start,
     MoveLeft,
     MoveRight,
     SoftDrop,

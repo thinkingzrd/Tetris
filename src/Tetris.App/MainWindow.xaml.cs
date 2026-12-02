@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        _engine = new GameEngine();
+        _engine = new GameEngine(startImmediately: false);
         _highScoreStore = new XmlHighScoreStore();
         _scoreRepository = new SqliteScoreRepository();
         _replayStore = new JsonReplayStore();
@@ -63,8 +63,6 @@ public partial class MainWindow : Window
         _engine.StateChanged += Engine_StateChanged;
         _engine.GameOver += Engine_GameOver;
 
-        _playStopwatch.Start();
-        _gravityTimer.Start();
         RefreshView(_engine.State);
     }
 
@@ -177,6 +175,7 @@ public partial class MainWindow : Window
     {
         if (IsReplayMode && _replayPlayer is not null)
         {
+            StartOverlayButton.Visibility = Visibility.Collapsed;
             if (_replayPlayer.IsPaused)
             {
                 OverlayTitleText.Text = "回放已暂停";
@@ -201,23 +200,38 @@ public partial class MainWindow : Window
 
         switch (state.Status)
         {
+            case GameStatus.Ready:
+                OverlayTitleText.Text = "俄罗斯方块";
+                OverlaySubtitleText.Text = "点击“开始游戏”或按 Enter 键开始";
+                StartOverlayButton.Visibility = Visibility.Visible;
+                OverlayBorder.Visibility = Visibility.Visible;
+                PauseButton.Content = "暂停 (P)";
+                PauseButton.IsEnabled = false;
+                break;
+
             case GameStatus.Paused:
                 OverlayTitleText.Text = "已暂停";
                 OverlaySubtitleText.Text = "按 P 键继续游戏";
+                StartOverlayButton.Visibility = Visibility.Collapsed;
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "继续 (P)";
+                PauseButton.IsEnabled = true;
                 break;
 
             case GameStatus.GameOver:
                 OverlayTitleText.Text = "游戏结束";
                 OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex} ({state.Score})\n按 R 键重新开始";
+                StartOverlayButton.Visibility = Visibility.Collapsed;
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "暂停 (P)";
+                PauseButton.IsEnabled = false;
                 break;
 
             default:
+                StartOverlayButton.Visibility = Visibility.Collapsed;
                 OverlayBorder.Visibility = Visibility.Collapsed;
                 PauseButton.Content = "暂停 (P)";
+                PauseButton.IsEnabled = true;
                 break;
         }
     }
@@ -283,11 +297,22 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (command == GameCommand.Start)
+        {
+            if (_engine.ApplyCommand(GameCommand.Start))
+            {
+                _playStopwatch.Restart();
+                _gravityTimer.Start();
+            }
+            return;
+        }
+
         if (command == GameCommand.Restart)
         {
             _engine.Reset();
             _recorder.Reset(_engine.State.Seed);
             _playStopwatch.Restart();
+            _gravityTimer.Start();
             ShowStatusWarning(null);
             return;
         }
@@ -323,6 +348,7 @@ public partial class MainWindow : Window
 
         return key switch
         {
+            Key.Enter => GameCommand.Start,
             Key.Left or Key.A => GameCommand.MoveLeft,
             Key.Right or Key.D => GameCommand.MoveRight,
             Key.Down or Key.S => GameCommand.SoftDrop,
@@ -332,6 +358,11 @@ public partial class MainWindow : Window
             Key.R => GameCommand.Restart,
             _ => null
         };
+    }
+
+    private void StartOverlayButton_Click(object sender, RoutedEventArgs e)
+    {
+        DispatchCommand(GameCommand.Start);
     }
 
     private void PauseButton_Click(object sender, RoutedEventArgs e)
