@@ -3,7 +3,7 @@ using Tetris.Core.Models;
 namespace Tetris.Core.Interfaces;
 
 /// <summary>
-/// Result of querying leaderboard records, carrying non-fatal warning info if the database is degraded.
+/// Result of querying leaderboard or match history records, carrying non-fatal warning info if degraded.
 /// </summary>
 public sealed record LeaderboardQueryResult(
     IReadOnlyList<ScoreRecord> Records,
@@ -11,11 +11,19 @@ public sealed record LeaderboardQueryResult(
     string? WarningMessage = null);
 
 /// <summary>
-/// Abstraction for multi-record historical score storage and leaderboard queries.
+/// Abstraction for multi-record historical score storage, leaderboard, and match history queries.
 /// </summary>
 public interface IScoreRepository
 {
-    PersistenceResult AddScore(int score, int lines, int level, string playerMode = "玩家", DateTime? playedAtUtc = null);
+    PersistenceResult AddScore(
+        int score,
+        int lines,
+        int level,
+        string playerMode = "玩家",
+        string? replayFileName = null,
+        DateTime? playedAtUtc = null);
+
     LeaderboardQueryResult GetTopScores(int limit = 20);
+    LeaderboardQueryResult GetRecentHistory(int limit = 100);
     HighScoreLoadResult GetBestScore();
 }

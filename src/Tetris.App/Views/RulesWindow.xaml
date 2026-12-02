@@ -62,7 +62,7 @@
                         <TextBlock Text="• 历史排行榜 (SQLite)：每局结束（含“结束本局”）自动写入本地数据库，并标注“玩家”或“AI”来源。" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 最高分持久化 (XML)：打破历史最高分时同步保存至本地 XML 文件，重启自动读取。" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 自动录制：对局全程后台自动录制（暂停不计入时长），结束时自动保存至 replays/ 目录。" Style="{StaticResource BulletTextStyle}" />
-                        <TextBlock Text="• 录像历史与回放：点击“录像历史”可直接播放或删除录像，支持暂停及 0.5x/1x/2x/4x 倍速观看。" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• 历史记录与录像：点击“历史记录”可查看所有对局成绩，支持播放录像、另存为导出或删除录像（删除录像后对局成绩仍保留）。" Style="{StaticResource BulletTextStyle}" />
                     </StackPanel>
                 </Border>
             </StackPanel>

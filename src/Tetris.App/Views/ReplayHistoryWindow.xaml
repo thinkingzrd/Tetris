@@ -1,10 +1,10 @@
 <Window x:Class="Tetris.App.Views.ReplayHistoryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="录像历史与回放"
+        Title="历史记录"
         Icon="/Assets/tetris.ico"
-        Width="660" Height="460"
-        MinWidth="520" MinHeight="340"
+        Width="780" Height="480"
+        MinWidth="600" MinHeight="340"
         Background="#0F131C"
         WindowStartupLocation="CenterOwner">
     <Grid Margin="16">
@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="录像历史（自动保存于 replays/ 目录）"
+                   Text="历史记录（删除录像后仍保留对局成绩）"
                    Foreground="#F1F5F9"
                    FontSize="18"
                    FontWeight="Bold"
@@ -53,27 +53,40 @@
                 </Style>
             </DataGrid.ColumnHeaderStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="来源" Binding="{Binding PlayerMode}" Width="55" />
-                <DataGridTextColumn Header="分数(十六进制)" Binding="{Binding ScoreHex}" Width="120" />
-                <DataGridTextColumn Header="消行数" Binding="{Binding Lines}" Width="65" />
-                <DataGridTextColumn Header="操作数" Binding="{Binding EventCount}" Width="65" />
-                <DataGridTextColumn Header="录制时间" Binding="{Binding RecordedAtLocal}" Width="*" />
-                <DataGridTemplateColumn Header="操作" Width="130">
+                <DataGridTextColumn Header="来源" Binding="{Binding PlayerMode}" Width="52" />
+                <DataGridTextColumn Header="分数(十六进制)" Binding="{Binding ScoreHex}" Width="115" />
+                <DataGridTextColumn Header="消行" Binding="{Binding Lines}" Width="50" />
+                <DataGridTextColumn Header="等级" Binding="{Binding Level}" Width="50" />
+                <DataGridTextColumn Header="游玩时间" Binding="{Binding PlayedAtLocal}" Width="*" />
+                <DataGridTextColumn Header="录像" Binding="{Binding ReplayStatus}" Width="65" />
+                <DataGridTemplateColumn Header="操作" Width="195">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
                                 <Button Content="▶ 播放"
-                                        Tag="{Binding FilePath}"
-                                        Padding="8,3"
-                                        Margin="0,0,6,0"
+                                        Tag="{Binding ReplayPath}"
+                                        IsEnabled="{Binding HasReplay}"
+                                        Padding="7,3"
+                                        Margin="0,0,5,0"
                                         Background="#1D4ED8"
                                         Foreground="#FFFFFF"
                                         BorderThickness="0"
                                         Cursor="Hand"
                                         Click="PlayRowButton_Click" />
-                                <Button Content="删除"
-                                        Tag="{Binding FilePath}"
-                                        Padding="8,3"
+                                <Button Content="另存为"
+                                        Tag="{Binding ReplayPath}"
+                                        IsEnabled="{Binding HasReplay}"
+                                        Padding="7,3"
+                                        Margin="0,0,5,0"
+                                        Background="#253047"
+                                        Foreground="#E2E8F0"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        Click="SaveAsRowButton_Click" />
+                                <Button Content="删除录像"
+                                        Tag="{Binding ReplayPath}"
+                                        IsEnabled="{Binding HasReplay}"
+                                        Padding="7,3"
                                         Background="#7F1D1D"
                                         Foreground="#FEE2E2"
                                         BorderThickness="0"

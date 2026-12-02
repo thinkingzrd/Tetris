@@ -222,23 +222,11 @@
                             Click="EndGameButton_Click" />
                 </Grid>
 
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button x:Name="SaveReplayButton"
-                            Grid.Column="0"
-                            Content="导出录像"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Click="SaveReplayButton_Click" />
-                    <Button x:Name="LoadReplayButton"
-                            Grid.Column="2"
-                            Content="录像历史"
-                            Style="{StaticResource ActionButtonStyle}"
-                            Click="LoadReplayButton_Click" />
-                </Grid>
+                <Button x:Name="LoadReplayButton"
+                        Content="历史记录"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Margin="0,0,0,10"
+                        Click="LoadReplayButton_Click" />
 
                 <!-- 回放控制面板（仅回放模式显示） -->
                 <Border x:Name="ReplayControlsPanel"

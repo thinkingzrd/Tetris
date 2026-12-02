@@ -47,21 +47,25 @@ public sealed class SqliteScoreRepositoryTests : IDisposable
     {
         var repo = new SqliteScoreRepository(Path.Combine(_tempDir, "scores.db"));
 
-        Assert.True(repo.AddScore(200, 2, 1, "玩家").Success);
-        Assert.True(repo.AddScore(800, 8, 1, "AI").Success);
-        Assert.True(repo.AddScore(500, 5, 1, "玩家").Success);
+        Assert.True(repo.AddScore(200, 2, 1, "玩家", "r1.json").Success);
+        Assert.True(repo.AddScore(800, 8, 1, "AI", "r2.json").Success);
+        Assert.True(repo.AddScore(500, 5, 1, "玩家", null).Success);
 
         var leaderboard = repo.GetTopScores(limit: 2);
+        var history = repo.GetRecentHistory(limit: 10);
         var best = repo.GetBestScore();
 
         Assert.False(leaderboard.IsDegraded);
         Assert.Equal(2, leaderboard.Records.Count);
         Assert.Equal(800, leaderboard.Records[0].Score);
         Assert.Equal("AI", leaderboard.Records[0].PlayerMode);
+        Assert.Equal("r2.json", leaderboard.Records[0].ReplayFileName);
         Assert.Equal("0x320", leaderboard.Records[0].FormattedScoreHex);
         Assert.Equal(500, leaderboard.Records[1].Score);
         Assert.Equal("玩家", leaderboard.Records[1].PlayerMode);
         Assert.Equal(800, best.HighScore);
+        Assert.Equal(3, history.Records.Count);
+        Assert.Equal(500, history.Records[0].Score);
     }
 
     [Fact]

@@ -144,7 +144,26 @@ public partial class MainWindow : Window
         string playerMode = _aiParticipatedInCurrentGame ? "AI" : "玩家";
         var warnings = new List<string>();
 
-        var dbSave = _scoreRepository.AddScore(state.Score, state.LinesCleared, state.Level, playerMode);
+        // Auto-save replay file on game end first so we can link its filename in SQLite history
+        string replayFileName = $"replay_{DateTime.Now:yyyyMMdd_HHmmss}.json";
+        string autoReplayPath = Path.Combine(GetReplayDirectory(), replayFileName);
+        var snapshot = _recorder.BuildSnapshot(state.Score, state.LinesCleared, playerMode);
+        var replaySave = _replayStore.Save(autoReplayPath, snapshot);
+        if (!replaySave.Success)
+        {
+            replayFileName = string.Empty;
+            if (!string.IsNullOrWhiteSpace(replaySave.WarningMessage))
+            {
+                warnings.Add(replaySave.WarningMessage);
+            }
+        }
+
+        var dbSave = _scoreRepository.AddScore(
+            state.Score,
+            state.LinesCleared,
+            state.Level,
+            playerMode,
+            string.IsNullOrEmpty(replayFileName) ? null : replayFileName);
         if (!dbSave.Success && !string.IsNullOrWhiteSpace(dbSave.WarningMessage))
         {
             warnings.Add(dbSave.WarningMessage);
@@ -158,15 +177,6 @@ public partial class MainWindow : Window
             {
                 warnings.Add(xmlSave.WarningMessage);
             }
-        }
-
-        // Auto-save replay file on game end
-        string autoReplayPath = Path.Combine(GetReplayDirectory(), $"replay_{DateTime.Now:yyyyMMdd_HHmmss}.json");
-        var snapshot = _recorder.BuildSnapshot(state.Score, state.LinesCleared, playerMode);
-        var replaySave = _replayStore.Save(autoReplayPath, snapshot);
-        if (!replaySave.Success && !string.IsNullOrWhiteSpace(replaySave.WarningMessage))
-        {
-            warnings.Add(replaySave.WarningMessage);
         }
 
         ShowStatusWarning(warnings.Count > 0 ? string.Join(" ", warnings) : "本局已结算，成绩与录像已自动保存。");
@@ -278,14 +288,12 @@ public partial class MainWindow : Window
             RestartButton.IsEnabled = false;
             AiToggleButton.IsEnabled = false;
             EndGameButton.IsEnabled = false;
-            SaveReplayButton.IsEnabled = false;
             LoadReplayButton.IsEnabled = false;
         }
         else
         {
             RestartButton.IsEnabled = true;
             AiToggleButton.IsEnabled = true;
-            SaveReplayButton.IsEnabled = true;
             LoadReplayButton.IsEnabled = true;
         }
     }
@@ -470,40 +478,6 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 
-    private void SaveReplayButton_Click(object sender, RoutedEventArgs e)
-    {
-        bool pausedForDialog = false;
-        if (!IsReplayMode && _engine.State.Status == GameStatus.Playing)
-        {
-            DispatchCommand(GameCommand.TogglePause);
-            pausedForDialog = true;
-        }
-
-        string replayDir = Path.Combine(AppContext.BaseDirectory, "replays");
-        try { Directory.CreateDirectory(replayDir); } catch { replayDir = AppContext.BaseDirectory; }
-
-        var dialog = new SaveFileDialog
-        {
-            Title = "保存游戏录像",
-            InitialDirectory = replayDir,
-            Filter = "俄罗斯方块录像 (*.json)|*.json",
-            FileName = $"tetris_replay_{DateTime.Now:yyyyMMdd_HHmmss}.json"
-        };
-
-        if (dialog.ShowDialog(this) == true)
-        {
-            string mode = _aiParticipatedInCurrentGame ? "AI" : "玩家";
-            var snapshot = _recorder.BuildSnapshot(_engine.State.Score, _engine.State.LinesCleared, mode);
-            var saveResult = _replayStore.Save(dialog.FileName, snapshot);
-            ShowStatusWarning(saveResult.Success ? "录像已保存。" : saveResult.WarningMessage);
-        }
-
-        if (pausedForDialog && _engine.State.Status == GameStatus.Paused)
-        {
-            DispatchCommand(GameCommand.TogglePause);
-        }
-    }
-
     private void LoadReplayButton_Click(object sender, RoutedEventArgs e)
     {
         if (!IsReplayMode && _engine.State.Status == GameStatus.Playing)
@@ -512,7 +486,7 @@ public partial class MainWindow : Window
         }
 
         string replayDir = GetReplayDirectory();
-        var historyWindow = new ReplayHistoryWindow(_replayStore, replayDir) { Owner = this };
+        var historyWindow = new ReplayHistoryWindow(_scoreRepository, _replayStore, replayDir) { Owner = this };
         if (historyWindow.ShowDialog() != true || string.IsNullOrWhiteSpace(historyWindow.SelectedReplayPath))
         {
             return;
