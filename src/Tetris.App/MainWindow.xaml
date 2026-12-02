@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="俄罗斯方块 (.NET 10)"
-        Width="760" Height="660"
+        Width="920" Height="880"
         MinWidth="440" MinHeight="500"
         Background="#0F131C"
         WindowStartupLocation="CenterScreen"
@@ -41,6 +41,13 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="Background" Value="#1B2232" />
+                    <Setter Property="Foreground" Value="#94A3B8" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
 
