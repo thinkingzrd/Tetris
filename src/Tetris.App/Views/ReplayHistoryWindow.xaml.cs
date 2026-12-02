@@ -56,13 +56,44 @@ public partial class ReplayHistoryWindow : Window
             WarningText.Visibility = Visibility.Collapsed;
         }
 
+        var diskReplays = _replayStore.ListReplays(_replayDirectory).Items;
+
         var rows = query.Records.Select(r =>
         {
-            string? fullPath = !string.IsNullOrWhiteSpace(r.ReplayFileName)
-                ? Path.Combine(_replayDirectory, r.ReplayFileName)
-                : null;
+            string? fullPath = null;
+            bool hadLink = !string.IsNullOrWhiteSpace(r.ReplayFileName);
+
+            if (hadLink)
+            {
+                fullPath = Path.Combine(_replayDirectory, r.ReplayFileName!);
+            }
+            else
+            {
+                // Fallback for legacy SQLite rows created before ReplayFileName column existed:
+                // match by expected filename timestamp or same score within 5 seconds
+                string expectedName = $"replay_{r.PlayedAtUtc.ToLocalTime():yyyyMMdd_HHmmss}.json";
+                string expectedPath = Path.Combine(_replayDirectory, expectedName);
+                if (File.Exists(expectedPath))
+                {
+                    fullPath = expectedPath;
+                    hadLink = true;
+                }
+                else
+                {
+                    var matched = diskReplays.FirstOrDefault(d =>
+                        d.FinalScore == r.Score &&
+                        d.FinalLines == r.Lines &&
+                        Math.Abs((d.RecordedAtUtc - r.PlayedAtUtc).TotalSeconds) <= 5);
+                    if (matched is not null)
+                    {
+                        fullPath = matched.FilePath;
+                        hadLink = true;
+                    }
+                }
+            }
+
             bool exists = fullPath is not null && File.Exists(fullPath);
-            string status = string.IsNullOrWhiteSpace(r.ReplayFileName)
+            string status = !hadLink
                 ? "无录像"
                 : exists
                     ? "可播放"

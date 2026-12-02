@@ -7,6 +7,31 @@
         MinWidth="600" MinHeight="340"
         Background="#0F131C"
         WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style x:Key="RowActionButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Padding" Value="7,3" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.28" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -66,31 +91,25 @@
                                 <Button Content="▶ 播放"
                                         Tag="{Binding ReplayPath}"
                                         IsEnabled="{Binding HasReplay}"
-                                        Padding="7,3"
+                                        Style="{StaticResource RowActionButtonStyle}"
                                         Margin="0,0,5,0"
                                         Background="#1D4ED8"
                                         Foreground="#FFFFFF"
-                                        BorderThickness="0"
-                                        Cursor="Hand"
                                         Click="PlayRowButton_Click" />
                                 <Button Content="另存为"
                                         Tag="{Binding ReplayPath}"
                                         IsEnabled="{Binding HasReplay}"
-                                        Padding="7,3"
+                                        Style="{StaticResource RowActionButtonStyle}"
                                         Margin="0,0,5,0"
                                         Background="#253047"
                                         Foreground="#E2E8F0"
-                                        BorderThickness="0"
-                                        Cursor="Hand"
                                         Click="SaveAsRowButton_Click" />
                                 <Button Content="删除录像"
                                         Tag="{Binding ReplayPath}"
                                         IsEnabled="{Binding HasReplay}"
-                                        Padding="7,3"
+                                        Style="{StaticResource RowActionButtonStyle}"
                                         Background="#7F1D1D"
                                         Foreground="#FEE2E2"
-                                        BorderThickness="0"
-                                        Cursor="Hand"
                                         Click="DeleteRowButton_Click" />
                             </StackPanel>
                         </DataTemplate>
