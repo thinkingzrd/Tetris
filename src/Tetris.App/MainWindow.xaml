@@ -194,12 +194,12 @@
                     </Grid.ColumnDefinitions>
                     <Button x:Name="AiToggleButton"
                             Grid.Column="0"
-                            Content="🤖 AI 观战：关"
+                            Content="AI 自动：关"
                             Style="{StaticResource ActionButtonStyle}"
                             Click="AiToggleButton_Click" />
                     <Button x:Name="EndGameButton"
                             Grid.Column="2"
-                            Content="⏹️ 结束本局"
+                            Content="结束本局"
                             Style="{StaticResource ActionButtonStyle}"
                             Click="EndGameButton_Click" />
                 </Grid>
@@ -212,7 +212,7 @@
                     </Grid.ColumnDefinitions>
                     <Button x:Name="SaveReplayButton"
                             Grid.Column="0"
-                            Content="保存录像"
+                            Content="导出录像"
                             Style="{StaticResource ActionButtonStyle}"
                             Click="SaveReplayButton_Click" />
                     <Button x:Name="LoadReplayButton"
@@ -246,6 +246,24 @@
                             <Button Grid.Column="2" Content="1x" Tag="1.0" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
                             <Button Grid.Column="4" Content="2x" Tag="2.0" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
                             <Button Grid.Column="6" Content="4x" Tag="4.0" Padding="4,5" Style="{StaticResource ActionButtonStyle}" Click="ReplaySpeedButton_Click" />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="ReplayPauseButton"
+                                    Grid.Column="0"
+                                    Content="暂停 (P)"
+                                    Padding="6,6"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Click="ReplayPauseButton_Click" />
+                            <Button Grid.Column="2"
+                                    Content="重播 (R)"
+                                    Padding="6,6"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Click="ReplayRestartButton_Click" />
                         </Grid>
                         <Button Content="退出回放"
                                 Style="{StaticResource ActionButtonStyle}"

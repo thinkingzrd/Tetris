@@ -140,12 +140,12 @@ public sealed class GameEngine : IGameEngine
         return changed;
     }
 
-    public void Reset(int? seed = null)
+    public void Reset(int? seed = null, bool startImmediately = true)
     {
         int resolvedSeed = seed ?? Random.Shared.Next();
         _random = new Random(resolvedSeed);
         _bag.Clear();
-        State = CreateInitialState(resolvedSeed);
+        State = CreateInitialState(resolvedSeed, startImmediately);
         StateChanged?.Invoke(this, State);
     }
 

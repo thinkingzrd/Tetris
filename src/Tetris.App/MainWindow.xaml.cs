@@ -201,12 +201,14 @@ public partial class MainWindow : Window
         if (IsReplayMode && _replayPlayer is not null)
         {
             StartOverlayButton.Visibility = Visibility.Collapsed;
+            EndGameButton.IsEnabled = false;
             if (_replayPlayer.IsPaused)
             {
                 OverlayTitleText.Text = "回放已暂停";
                 OverlaySubtitleText.Text = "按 P 键或点击“继续”恢复回放";
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "继续 (P)";
+                ReplayPauseButton.Content = "继续 (P)";
             }
             else if (_replayPlayer.IsCompleted)
             {
@@ -214,11 +216,13 @@ public partial class MainWindow : Window
                 OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex} ({state.Score})\n按 R 键重播，或点击“退出回放”";
                 OverlayBorder.Visibility = Visibility.Visible;
                 PauseButton.Content = "暂停 (P)";
+                ReplayPauseButton.Content = "暂停 (P)";
             }
             else
             {
                 OverlayBorder.Visibility = Visibility.Collapsed;
                 PauseButton.Content = "暂停 (P)";
+                ReplayPauseButton.Content = "暂停 (P)";
             }
             return;
         }
@@ -545,7 +549,7 @@ public partial class MainWindow : Window
         if (_isAiEnabled)
         {
             _aiParticipatedInCurrentGame = true;
-            AiToggleButton.Content = "🤖 AI 观战：开";
+            AiToggleButton.Content = "AI 自动：开";
             AiToggleButton.Background = new System.Windows.Media.SolidColorBrush(
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#047857"));
 
@@ -561,7 +565,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            AiToggleButton.Content = "🤖 AI 观战：关";
+            AiToggleButton.Content = "AI 自动：关";
             AiToggleButton.Background = new System.Windows.Media.SolidColorBrush(
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#253047"));
             _aiTimer.Stop();
@@ -588,7 +592,7 @@ public partial class MainWindow : Window
         _isAiEnabled = false;
         _aiTimer.Stop();
         _aiCommandQueue.Clear();
-        AiToggleButton.Content = "🤖 AI 观战：关";
+        AiToggleButton.Content = "AI 自动：关";
         AiToggleButton.Background = new System.Windows.Media.SolidColorBrush(
             (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#253047"));
 
@@ -616,17 +620,27 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ReplayPauseButton_Click(object sender, RoutedEventArgs e)
+    {
+        DispatchCommand(GameCommand.TogglePause);
+    }
+
+    private void ReplayRestartButton_Click(object sender, RoutedEventArgs e)
+    {
+        DispatchCommand(GameCommand.Restart);
+    }
+
     private void ExitReplayButton_Click(object sender, RoutedEventArgs e)
     {
         _replayTimer.Stop();
+        _gravityTimer.Stop();
+        _playStopwatch.Reset();
         _replayPlayer = null;
         _aiParticipatedInCurrentGame = false;
         ReplayControlsPanel.Visibility = Visibility.Collapsed;
 
-        _engine.Reset();
+        _engine.Reset(startImmediately: false);
         _recorder.Reset(_engine.State.Seed);
-        _playStopwatch.Restart();
-        _gravityTimer.Start();
         ShowStatusWarning(null);
         RefreshView(_engine.State);
     }

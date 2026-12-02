@@ -31,5 +31,5 @@ public interface IGameEngine
     /// <summary>
     /// Resets the game to a fresh state with an optional deterministic random seed.
     /// </summary>
-    void Reset(int? seed = null);
+    void Reset(int? seed = null, bool startImmediately = true);
 }
