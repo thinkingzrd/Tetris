@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="俄罗斯方块 (.NET 10)"
+        Icon="Assets/tetris.ico"
         Width="920" Height="880"
         MinWidth="440" MinHeight="500"
         Background="#0F131C"
