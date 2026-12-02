@@ -356,6 +356,17 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 
+    private void RulesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsReplayMode && _engine.State.Status == GameStatus.Playing)
+        {
+            DispatchCommand(GameCommand.TogglePause);
+        }
+
+        var window = new RulesWindow { Owner = this };
+        window.ShowDialog();
+    }
+
     private void SaveReplayButton_Click(object sender, RoutedEventArgs e)
     {
         bool pausedForDialog = false;

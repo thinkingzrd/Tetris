@@ -146,11 +146,23 @@
                             Click="RestartButton_Click" />
                 </Grid>
 
-                <Button x:Name="LeaderboardButton"
-                        Content="历史排行榜 (SQLite)"
-                        Style="{StaticResource ActionButtonStyle}"
-                        Margin="0,0,0,8"
-                        Click="LeaderboardButton_Click" />
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="LeaderboardButton"
+                            Grid.Column="0"
+                            Content="历史排行榜"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="LeaderboardButton_Click" />
+                    <Button x:Name="RulesButton"
+                            Grid.Column="2"
+                            Content="规则与记分"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Click="RulesButton_Click" />
+                </Grid>
 
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
