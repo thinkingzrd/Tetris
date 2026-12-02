@@ -186,6 +186,12 @@
                             Click="RulesButton_Click" />
                 </Grid>
 
+                <Button x:Name="AiToggleButton"
+                        Content="🤖 AI 观战：关"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Margin="0,0,0,8"
+                        Click="AiToggleButton_Click" />
+
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
