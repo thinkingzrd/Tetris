@@ -201,7 +201,7 @@ public partial class MainWindow : Window
         if (IsReplayMode && _replayPlayer is not null)
         {
             StartOverlayButton.Visibility = Visibility.Collapsed;
-            EndGameButton.IsEnabled = false;
+            SetReplayModeButtonStates(isReplay: true);
             if (_replayPlayer.IsPaused)
             {
                 OverlayTitleText.Text = "回放已暂停";
@@ -227,6 +227,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        SetReplayModeButtonStates(isReplay: false);
         switch (state.Status)
         {
             case GameStatus.Ready:
@@ -266,6 +267,26 @@ public partial class MainWindow : Window
                 PauseButton.IsEnabled = true;
                 EndGameButton.IsEnabled = true;
                 break;
+        }
+    }
+
+    private void SetReplayModeButtonStates(bool isReplay)
+    {
+        if (isReplay)
+        {
+            PauseButton.IsEnabled = false;
+            RestartButton.IsEnabled = false;
+            AiToggleButton.IsEnabled = false;
+            EndGameButton.IsEnabled = false;
+            SaveReplayButton.IsEnabled = false;
+            LoadReplayButton.IsEnabled = false;
+        }
+        else
+        {
+            RestartButton.IsEnabled = true;
+            AiToggleButton.IsEnabled = true;
+            SaveReplayButton.IsEnabled = true;
+            LoadReplayButton.IsEnabled = true;
         }
     }
 
