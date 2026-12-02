@@ -217,7 +217,7 @@
                             Click="SaveReplayButton_Click" />
                     <Button x:Name="LoadReplayButton"
                             Grid.Column="2"
-                            Content="加载回放"
+                            Content="录像历史"
                             Style="{StaticResource ActionButtonStyle}"
                             Click="LoadReplayButton_Click" />
                 </Grid>

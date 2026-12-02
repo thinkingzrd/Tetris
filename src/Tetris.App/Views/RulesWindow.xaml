@@ -59,10 +59,10 @@
                 <Border Background="#161B26" BorderBrush="#2A3244" BorderThickness="1" CornerRadius="8" Padding="14">
                     <StackPanel>
                         <TextBlock Text="三、存档与录制回放" Foreground="#34D399" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
-                        <TextBlock Text="• 历史排行榜 (SQLite)：每局结束自动写入本地 SQLite 数据库，点击“历史排行榜”查看。" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• 历史排行榜 (SQLite)：每局结束（含“结束本局”）自动写入本地数据库，并标注“玩家”或“AI”来源。" Style="{StaticResource BulletTextStyle}" />
                         <TextBlock Text="• 最高分持久化 (XML)：打破历史最高分时同步保存至本地 XML 文件，重启自动读取。" Style="{StaticResource BulletTextStyle}" />
-                        <TextBlock Text="• 录制功能：对局全程后台自动录制随机种子与操作序列（暂停不计入时长）。" Style="{StaticResource BulletTextStyle}" />
-                        <TextBlock Text="• 回放功能：可随时“保存录像”导出为 JSON，再通过“加载回放”暂停、重播及 0.5x/1x/2x/4x 倍速观看。" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• 自动录制：对局全程后台自动录制（暂停不计入时长），结束时自动保存至 replays/ 目录。" Style="{StaticResource BulletTextStyle}" />
+                        <TextBlock Text="• 录像历史与回放：点击“录像历史”可直接播放或删除录像，支持暂停及 0.5x/1x/2x/4x 倍速观看。" Style="{StaticResource BulletTextStyle}" />
                     </StackPanel>
                 </Border>
             </StackPanel>

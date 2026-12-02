@@ -486,22 +486,14 @@ public partial class MainWindow : Window
             DispatchCommand(GameCommand.TogglePause);
         }
 
-        string replayDir = Path.Combine(AppContext.BaseDirectory, "replays");
-        string initialDir = Directory.Exists(replayDir) ? replayDir : AppContext.BaseDirectory;
-
-        var dialog = new OpenFileDialog
-        {
-            Title = "加载游戏录像",
-            InitialDirectory = initialDir,
-            Filter = "俄罗斯方块录像 (*.json)|*.json|所有文件 (*.*)|*.*"
-        };
-
-        if (dialog.ShowDialog(this) != true)
+        string replayDir = GetReplayDirectory();
+        var historyWindow = new ReplayHistoryWindow(_replayStore, replayDir) { Owner = this };
+        if (historyWindow.ShowDialog() != true || string.IsNullOrWhiteSpace(historyWindow.SelectedReplayPath))
         {
             return;
         }
 
-        var loadResult = _replayStore.Load(dialog.FileName);
+        var loadResult = _replayStore.Load(historyWindow.SelectedReplayPath);
         if (!loadResult.Success || loadResult.Data is null)
         {
             ShowStatusWarning(loadResult.WarningMessage ?? "无法加载录像文件。");
