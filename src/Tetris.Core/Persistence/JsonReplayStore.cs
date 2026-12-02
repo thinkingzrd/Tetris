@@ -41,7 +41,7 @@ public sealed class JsonReplayStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            return new PersistenceResult(false, $"Could not save replay ({ex.GetType().Name}).");
+            return new PersistenceResult(false, $"保存录像失败（{ex.GetType().Name}）。");
         }
     }
 
@@ -56,21 +56,21 @@ public sealed class JsonReplayStore
         {
             if (!File.Exists(filePath))
             {
-                return new ReplayLoadResult(null, false, "Replay file was not found.");
+                return new ReplayLoadResult(null, false, "未找到录像文件。");
             }
 
             string json = File.ReadAllText(filePath);
             var data = JsonSerializer.Deserialize<ReplayData>(json, JsonOptions);
             if (data is null || data.Events is null)
             {
-                return new ReplayLoadResult(null, false, "Replay file was empty or invalid.");
+                return new ReplayLoadResult(null, false, "录像文件为空或格式无效。");
             }
 
             return new ReplayLoadResult(data, true);
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            return new ReplayLoadResult(null, false, $"Could not load replay ({ex.GetType().Name}).");
+            return new ReplayLoadResult(null, false, $"加载录像失败（{ex.GetType().Name}）。");
         }
     }
 }

@@ -179,22 +179,22 @@ public partial class MainWindow : Window
         {
             if (_replayPlayer.IsPaused)
             {
-                OverlayTitleText.Text = "REPLAY PAUSED";
-                OverlaySubtitleText.Text = "Press P or Pause to resume";
+                OverlayTitleText.Text = "回放已暂停";
+                OverlaySubtitleText.Text = "按 P 键或点击“继续”恢复回放";
                 OverlayBorder.Visibility = Visibility.Visible;
-                PauseButton.Content = "Resume (P)";
+                PauseButton.Content = "继续 (P)";
             }
             else if (_replayPlayer.IsCompleted)
             {
-                OverlayTitleText.Text = "REPLAY FINISHED";
-                OverlaySubtitleText.Text = $"Score: {state.FormattedScoreHex}\nPress R to replay or Exit Replay";
+                OverlayTitleText.Text = "回放结束";
+                OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex}\n按 R 键重播，或点击“退出回放”";
                 OverlayBorder.Visibility = Visibility.Visible;
-                PauseButton.Content = "Pause (P)";
+                PauseButton.Content = "暂停 (P)";
             }
             else
             {
                 OverlayBorder.Visibility = Visibility.Collapsed;
-                PauseButton.Content = "Pause (P)";
+                PauseButton.Content = "暂停 (P)";
             }
             return;
         }
@@ -202,22 +202,22 @@ public partial class MainWindow : Window
         switch (state.Status)
         {
             case GameStatus.Paused:
-                OverlayTitleText.Text = "PAUSED";
-                OverlaySubtitleText.Text = "Press P to resume";
+                OverlayTitleText.Text = "已暂停";
+                OverlaySubtitleText.Text = "按 P 键继续游戏";
                 OverlayBorder.Visibility = Visibility.Visible;
-                PauseButton.Content = "Resume (P)";
+                PauseButton.Content = "继续 (P)";
                 break;
 
             case GameStatus.GameOver:
-                OverlayTitleText.Text = "GAME OVER";
-                OverlaySubtitleText.Text = $"Final Score: {state.FormattedScoreHex}\nPress R to restart";
+                OverlayTitleText.Text = "游戏结束";
+                OverlaySubtitleText.Text = $"最终分数：{state.FormattedScoreHex}\n按 R 键重新开始";
                 OverlayBorder.Visibility = Visibility.Visible;
-                PauseButton.Content = "Pause (P)";
+                PauseButton.Content = "暂停 (P)";
                 break;
 
             default:
                 OverlayBorder.Visibility = Visibility.Collapsed;
-                PauseButton.Content = "Pause (P)";
+                PauseButton.Content = "暂停 (P)";
                 break;
         }
     }
@@ -227,12 +227,12 @@ public partial class MainWindow : Window
         if (_replayPlayer is null) return;
 
         string stateText = _replayPlayer.IsCompleted
-            ? "Finished"
+            ? "已完成"
             : _replayPlayer.IsPaused
-                ? "Paused"
+                ? "已暂停"
                 : $"{_replayPlayer.PlaybackSpeed:0.##}x";
 
-        ReplayStatusText.Text = $"REPLAY: {stateText} ({_replayPlayer.ProcessedEvents}/{_replayPlayer.TotalEvents})";
+        ReplayStatusText.Text = $"回放中：{stateText} ({_replayPlayer.ProcessedEvents}/{_replayPlayer.TotalEvents})";
     }
 
     private void ShowStatusWarning(string? message)
@@ -370,9 +370,9 @@ public partial class MainWindow : Window
 
         var dialog = new SaveFileDialog
         {
-            Title = "Save Tetris Replay",
+            Title = "保存游戏录像",
             InitialDirectory = replayDir,
-            Filter = "Tetris Replay (*.json)|*.json",
+            Filter = "俄罗斯方块录像 (*.json)|*.json",
             FileName = $"tetris_replay_{DateTime.Now:yyyyMMdd_HHmmss}.json"
         };
 
@@ -380,7 +380,7 @@ public partial class MainWindow : Window
         {
             var snapshot = _recorder.BuildSnapshot(_engine.State.Score, _engine.State.LinesCleared);
             var saveResult = _replayStore.Save(dialog.FileName, snapshot);
-            ShowStatusWarning(saveResult.Success ? "Replay saved successfully." : saveResult.WarningMessage);
+            ShowStatusWarning(saveResult.Success ? "录像已保存。" : saveResult.WarningMessage);
         }
 
         if (pausedForDialog && _engine.State.Status == GameStatus.Paused)
@@ -401,9 +401,9 @@ public partial class MainWindow : Window
 
         var dialog = new OpenFileDialog
         {
-            Title = "Load Tetris Replay",
+            Title = "加载游戏录像",
             InitialDirectory = initialDir,
-            Filter = "Tetris Replay (*.json)|*.json|All Files (*.*)|*.*"
+            Filter = "俄罗斯方块录像 (*.json)|*.json|所有文件 (*.*)|*.*"
         };
 
         if (dialog.ShowDialog(this) != true)
@@ -414,7 +414,7 @@ public partial class MainWindow : Window
         var loadResult = _replayStore.Load(dialog.FileName);
         if (!loadResult.Success || loadResult.Data is null)
         {
-            ShowStatusWarning(loadResult.WarningMessage ?? "Failed to load replay.");
+            ShowStatusWarning(loadResult.WarningMessage ?? "无法加载录像文件。");
             return;
         }
 

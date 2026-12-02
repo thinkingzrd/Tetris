@@ -19,8 +19,8 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         MessageBox.Show(
-            $"An unexpected error occurred:\n{e.Exception.Message}",
-            "Tetris - Error Handled",
+            $"发生未预期的异常，程序已自动拦截：\n{e.Exception.Message}",
+            "俄罗斯方块 - 异常提示",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
         e.Handled = true;
@@ -31,8 +31,8 @@ public partial class App : Application
         if (e.ExceptionObject is Exception ex)
         {
             MessageBox.Show(
-                $"A critical error occurred:\n{ex.Message}",
-                "Tetris - Critical Error",
+                $"发生严重异常：\n{ex.Message}",
+                "俄罗斯方块 - 严重错误",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }

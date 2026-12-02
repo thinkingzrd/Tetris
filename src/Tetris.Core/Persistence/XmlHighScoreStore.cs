@@ -41,7 +41,7 @@ public sealed class XmlHighScoreStore : IHighScoreStore
             using var stream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             if (stream.Length == 0)
             {
-                return new HighScoreLoadResult(0, IsRecovered: true, "High score XML was empty; reset to 0x0.");
+                return new HighScoreLoadResult(0, IsRecovered: true, "最高分 XML 文件为空，已自动重置为 0x0。");
             }
 
             using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
@@ -51,11 +51,11 @@ public sealed class XmlHighScoreStore : IHighScoreStore
                 return new HighScoreLoadResult(safeScore, IsRecovered: false);
             }
 
-            return new HighScoreLoadResult(0, IsRecovered: true, "High score XML was invalid; using 0x0.");
+            return new HighScoreLoadResult(0, IsRecovered: true, "最高分 XML 格式无效，已自动使用 0x0。");
         }
         catch (Exception ex) when (ex is InvalidOperationException or XmlException or IOException or UnauthorizedAccessException)
         {
-            return new HighScoreLoadResult(0, IsRecovered: true, $"Could not read high score XML ({ex.GetType().Name}); using 0x0.");
+            return new HighScoreLoadResult(0, IsRecovered: true, $"读取最高分 XML 失败（{ex.GetType().Name}），已安全降级为 0x0。");
         }
     }
 
@@ -82,7 +82,7 @@ public sealed class XmlHighScoreStore : IHighScoreStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return new PersistenceResult(false, $"Could not save high score XML ({ex.GetType().Name}).");
+            return new PersistenceResult(false, $"无法保存最高分 XML（{ex.GetType().Name}）。");
         }
     }
 }

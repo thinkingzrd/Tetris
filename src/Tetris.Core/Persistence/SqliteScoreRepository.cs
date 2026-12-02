@@ -48,7 +48,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
         {
-            return new PersistenceResult(false, $"SQLite write failed ({ex.GetType().Name}).");
+            return new PersistenceResult(false, $"SQLite 写入失败（{ex.GetType().Name}）。");
         }
     }
 
@@ -96,7 +96,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
         {
-            return new LeaderboardQueryResult([], IsDegraded: true, $"SQLite query failed ({ex.GetType().Name}).");
+            return new LeaderboardQueryResult([], IsDegraded: true, $"SQLite 排行榜读取失败（{ex.GetType().Name}）。");
         }
     }
 
@@ -117,7 +117,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
         {
-            return new HighScoreLoadResult(0, IsRecovered: true, $"SQLite best-score query failed ({ex.GetType().Name}).");
+            return new HighScoreLoadResult(0, IsRecovered: true, $"SQLite 最高分读取失败（{ex.GetType().Name}）。");
         }
     }
 
