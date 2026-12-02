@@ -26,7 +26,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
         }.ToString();
     }
 
-    public PersistenceResult AddScore(int score, int lines, int level, DateTime? playedAtUtc = null)
+    public PersistenceResult AddScore(int score, int lines, int level, string playerMode = "玩家", DateTime? playedAtUtc = null)
     {
         try
         {
@@ -35,13 +35,14 @@ public sealed class SqliteScoreRepository : IScoreRepository
 
             using var cmd = connection.CreateCommand();
             cmd.CommandText = """
-                INSERT INTO Scores (Score, Lines, Level, PlayedAtUtc)
-                VALUES ($score, $lines, $level, $playedAtUtc);
+                INSERT INTO Scores (Score, Lines, Level, PlayedAtUtc, PlayerMode)
+                VALUES ($score, $lines, $level, $playedAtUtc, $playerMode);
                 """;
             cmd.Parameters.AddWithValue("$score", Math.Max(0, score));
             cmd.Parameters.AddWithValue("$lines", Math.Max(0, lines));
             cmd.Parameters.AddWithValue("$level", Math.Max(1, level));
             cmd.Parameters.AddWithValue("$playedAtUtc", (playedAtUtc ?? DateTime.UtcNow).ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$playerMode", string.IsNullOrWhiteSpace(playerMode) ? "玩家" : playerMode);
             cmd.ExecuteNonQuery();
 
             return new PersistenceResult(true);
@@ -65,7 +66,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
             using var connection = OpenAndEnsureSchema();
             using var cmd = connection.CreateCommand();
             cmd.CommandText = """
-                SELECT Id, Score, Lines, Level, PlayedAtUtc
+                SELECT Id, Score, Lines, Level, PlayedAtUtc, PlayerMode
                 FROM Scores
                 ORDER BY Score DESC, Lines DESC, Id DESC
                 LIMIT $limit;
@@ -81,6 +82,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
                 int lines = reader.GetInt32(2);
                 int level = reader.GetInt32(3);
                 string rawDate = reader.GetString(4);
+                string playerMode = reader.IsDBNull(5) ? "玩家" : reader.GetString(5);
                 var playedAt = DateTime.TryParse(
                     rawDate,
                     CultureInfo.InvariantCulture,
@@ -89,7 +91,7 @@ public sealed class SqliteScoreRepository : IScoreRepository
                     ? parsed
                     : DateTime.UtcNow;
 
-                records.Add(new ScoreRecord(id, score, lines, level, playedAt));
+                records.Add(new ScoreRecord(id, score, lines, level, playedAt, playerMode));
             }
 
             return new LeaderboardQueryResult(records);
@@ -136,17 +138,29 @@ public sealed class SqliteScoreRepository : IScoreRepository
         try
         {
             connection.Open();
-            using var cmd = connection.CreateCommand();
-            cmd.CommandText = """
-                CREATE TABLE IF NOT EXISTS Scores (
-                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    Score INTEGER NOT NULL,
-                    Lines INTEGER NOT NULL,
-                    Level INTEGER NOT NULL,
-                    PlayedAtUtc TEXT NOT NULL
-                );
-                """;
-            cmd.ExecuteNonQuery();
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS Scores (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Score INTEGER NOT NULL,
+                        Lines INTEGER NOT NULL,
+                        Level INTEGER NOT NULL,
+                        PlayedAtUtc TEXT NOT NULL,
+                        PlayerMode TEXT NOT NULL DEFAULT '玩家'
+                    );
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+
+            // Migrate existing databases created before PlayerMode column existed
+            if (!HasColumn(connection, "Scores", "PlayerMode"))
+            {
+                using var alter = connection.CreateCommand();
+                alter.CommandText = "ALTER TABLE Scores ADD COLUMN PlayerMode TEXT NOT NULL DEFAULT '玩家';";
+                alter.ExecuteNonQuery();
+            }
+
             return connection;
         }
         catch
@@ -154,5 +168,20 @@ public sealed class SqliteScoreRepository : IScoreRepository
             connection.Dispose();
             throw;
         }
+    }
+
+    private static bool HasColumn(SqliteConnection connection, string tableName, string columnName)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"PRAGMA table_info({tableName});";
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

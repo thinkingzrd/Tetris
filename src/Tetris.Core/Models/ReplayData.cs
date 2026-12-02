@@ -17,6 +17,7 @@ public sealed class ReplayData
 {
     public int Seed { get; set; }
     public DateTime RecordedAtUtc { get; set; } = DateTime.UtcNow;
+    public string PlayerMode { get; set; } = "玩家";
     public int FinalScore { get; set; }
     public int FinalLines { get; set; }
     public List<ReplayEvent> Events { get; set; } = [];

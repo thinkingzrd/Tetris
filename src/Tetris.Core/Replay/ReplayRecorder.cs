@@ -37,12 +37,13 @@ public sealed class ReplayRecorder
         _data.Events.Add(new ReplayEvent(Math.Max(0, elapsedMs), IsGravityTick: false, command));
     }
 
-    public ReplayData BuildSnapshot(int finalScore, int finalLines)
+    public ReplayData BuildSnapshot(int finalScore, int finalLines, string playerMode = "玩家")
     {
         return new ReplayData
         {
             Seed = _data.Seed,
             RecordedAtUtc = _data.RecordedAtUtc,
+            PlayerMode = string.IsNullOrWhiteSpace(playerMode) ? "玩家" : playerMode,
             FinalScore = finalScore,
             FinalLines = finalLines,
             Events = [.. _data.Events]

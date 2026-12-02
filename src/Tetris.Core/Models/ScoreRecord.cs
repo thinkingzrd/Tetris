@@ -8,7 +8,8 @@ public sealed record ScoreRecord(
     int Score,
     int Lines,
     int Level,
-    DateTime PlayedAtUtc)
+    DateTime PlayedAtUtc,
+    string PlayerMode = "玩家")
 {
     public string FormattedScoreHex => $"0x{Score:X}";
 }

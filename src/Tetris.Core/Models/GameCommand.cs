@@ -12,6 +12,7 @@ public enum GameCommand
     HardDrop,
     RotateClockwise,
     TogglePause,
+    EndGame,
     Restart
 }
 

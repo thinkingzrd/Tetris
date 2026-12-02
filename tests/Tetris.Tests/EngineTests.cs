@@ -191,6 +191,19 @@ public class EngineTests
     }
 
     [Fact]
+    public void EndGameCommand_ForcesGameOverAndFiresEvent()
+    {
+        var engine = new GameEngine(seed: 88);
+        bool fired = false;
+        engine.GameOver += (_, _) => fired = true;
+
+        Assert.True(engine.ApplyCommand(GameCommand.EndGame));
+        Assert.Equal(GameStatus.GameOver, engine.State.Status);
+        Assert.True(fired);
+        Assert.False(engine.ApplyCommand(GameCommand.EndGame));
+    }
+
+    [Fact]
     public void DeterministicSeed_SameSeedAndCommands_ProduceIdenticalStates()
     {
         var engine1 = new GameEngine(seed: 2026);

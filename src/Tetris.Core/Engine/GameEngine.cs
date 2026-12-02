@@ -70,6 +70,18 @@ public sealed class GameEngine : IGameEngine
             return true;
         }
 
+        if (command == GameCommand.EndGame)
+        {
+            if (State.Status is GameStatus.Playing or GameStatus.Paused)
+            {
+                State.Status = GameStatus.GameOver;
+                GameOver?.Invoke(this, EventArgs.Empty);
+                StateChanged?.Invoke(this, State);
+                return true;
+            }
+            return false;
+        }
+
         if (command == GameCommand.TogglePause)
         {
             if (State.Status == GameStatus.Playing)

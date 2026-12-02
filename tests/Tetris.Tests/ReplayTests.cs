@@ -131,4 +131,23 @@ public sealed class ReplayTests : IDisposable
         Assert.Null(result.Data);
         Assert.NotNull(result.WarningMessage);
     }
+
+    [Fact]
+    public void JsonReplayStore_ListAndDelete_SkipsCorruptedFiles()
+    {
+        var store = new JsonReplayStore();
+        string validPath = Path.Combine(_tempDir, "valid.json");
+        string brokenPath = Path.Combine(_tempDir, "broken.json");
+
+        store.Save(validPath, new ReplayData { Seed = 10, PlayerMode = "AI", FinalScore = 300, FinalLines = 3 });
+        File.WriteAllText(brokenPath, "{ broken");
+
+        var list = store.ListReplays(_tempDir);
+        Assert.Single(list.Items);
+        Assert.Equal("AI", list.Items[0].PlayerMode);
+        Assert.Equal(1, list.CorruptedCount);
+
+        Assert.True(store.Delete(validPath).Success);
+        Assert.False(File.Exists(validPath));
+    }
 }

@@ -15,7 +15,7 @@ public sealed record LeaderboardQueryResult(
 /// </summary>
 public interface IScoreRepository
 {
-    PersistenceResult AddScore(int score, int lines, int level, DateTime? playedAtUtc = null);
+    PersistenceResult AddScore(int score, int lines, int level, string playerMode = "玩家", DateTime? playedAtUtc = null);
     LeaderboardQueryResult GetTopScores(int limit = 20);
     HighScoreLoadResult GetBestScore();
 }
